@@ -1,0 +1,14 @@
+* text=auto
+
+# Gradle wrapper / scripts
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+
+# Binary assets
+*.jar binary
+*.png binary
+*.apk binary
+*.aab binary
+*.keystore binary
+*.jks binary

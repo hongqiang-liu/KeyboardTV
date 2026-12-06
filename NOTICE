@@ -1,0 +1,26 @@
+KeyboardTV
+Copyright (C) 2026 KeyboardTV contributors
+
+This project is licensed under the GNU General Public License, version 3
+(see LICENSE). It includes work derived from the Android Open Source
+Project:
+
+  LeanbackIME
+  Copyright (C) 2019 The Android Open Source Project
+  Licensed under the Apache License, Version 2.0
+  Source: https://android.googlesource.com/platform/packages/inputmethods/LeanbackIME
+
+The following files were copied from LeanbackIME and adapted (package/class
+renames, branding, disabled voice/suggestions for the M0 keyboard milestone):
+
+  app/src/main/java/com/keyboardtv/ime/
+  app/src/main/res/
+
+Their original Apache-2.0 copyright headers are retained. A copy of the
+Apache License 2.0 is available at LICENSES/Apache-2.0.txt.
+
+The project also uses the Android framework class
+android.inputmethodservice.Keyboard (part of the Android SDK).
+
+Third-party dependencies added in later milestones (NanoHTTPD, ZXing,
+rime-ice dictionaries) will be documented here together with their licenses.

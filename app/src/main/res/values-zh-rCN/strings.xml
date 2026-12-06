@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright 2019 The Android Open Source Project
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="app_name">KeyboardTV</string>
+    <string name="ime_name">KeyboardTV</string>
+    <string name="ime_service_name">KeyboardTV 输入法</string>
+    <string name="guide_title">KeyboardTV</string>
+    <string name="guide_intro">面向电视遥控器的输入法。长文本输入时，用手机扫码在网页上打字。</string>
+    <string name="guide_steps">1. 在电视设置 → 系统 → 语言和输入法 → 虚拟键盘中启用 KeyboardTV。\n2. 将 KeyboardTV 设为当前输入法。\n3. 聚焦下方测试框，按遥控器 OK 键试用。</string>
+    <string name="guide_adb_title">也可以用 adb 启用：</string>
+    <string name="guide_adb">adb shell ime enable com.keyboardtv.ime/.service.TvImeService\nadb shell ime set com.keyboardtv.ime/.service.TvImeService</string>
+    <string name="guide_test_label">测试输入框</string>
+    <string name="guide_test_hint">在这里用遥控器输入</string>
+    <string name="subtype_label">英文（美国）</string>
+    <string name="guide_show_keyboard">显示输入法</string>
+    <string name="guide_open_settings">打开输入法设置</string>
+    <string name="guide_settings_unavailable">当前设备没有可用的输入法设置页，请使用上方的 adb 命令。</string>
+    <string name="guide_footer">M0 构建 · 扫码输入在 M2 加入 · GPL-3.0</string>
+    <string name="label_go_key" msgid="7845894543312353655">"前往"</string>
+    <string name="label_next_key" msgid="8149787729891612242">"下个"</string>
+    <string name="label_send_key" msgid="1803138506603147503">"发送"</string>
+    <string name="label_search_key" msgid="8540828292920277213">"搜索"</string>
+    <string name="label_done_key" msgid="4570417022685876778">"完成"</string>
+    <string name="settings_title" msgid="8361325634803696047">"键盘选项"</string>
+    <string name="title_movement_sensitivity" msgid="4289584473719351587">"移动灵敏度"</string>
+    <string name="btn_on" msgid="5962775761492765922">"开启"</string>
+    <string name="btn_off" msgid="2029716012096104384">"关闭"</string>
+    <string name="keyboardview_keycode_space" msgid="5107808792477329036">"空格键"</string>
+    <string name="keyboardview_keycode_delete" msgid="8234736233323594641">"删除"</string>
+    <string name="keyboardview_keycode_mode_change" msgid="1942413151586211565">"模式更改"</string>
+    <string name="keyboardview_keycode_shift" msgid="1088869515399768583">"Shift 键"</string>
+    <string name="keyboardview_keycode_caps" msgid="3870171746305993229">"大写锁定"</string>
+    <string name="keyboardview_keycode_left" msgid="5982531325934405109">"向左键"</string>
+    <string name="keyboardview_keycode_right" msgid="7152000779741202144">"向右键"</string>
+    <string name="keyboard_headset_required_to_hear_password" msgid="2529485509348781553">"需要插入耳机才能听到密码的按键声。"</string>
+    <string name="keyboard_password_character_no_headset" msgid="7230328211341305612">"点。"</string>
+</resources>
