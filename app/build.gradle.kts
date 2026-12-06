@@ -14,8 +14,8 @@ android {
         applicationId = "com.keyboardtv.ime"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         // M0 ships English (default) + Simplified Chinese only. Unused
         // AOSP locale folders were removed; more locales arrive later.
@@ -44,6 +44,7 @@ kotlin {
 }
 
 dependencies {
-    // M0 intentionally has no third-party dependencies: framework APIs only.
-    // NanoHTTPD / ZXing arrive with the LAN bridge in M2.
+    implementation("org.nanohttpd:nanohttpd:2.3.1")
+    implementation("org.nanohttpd:nanohttpd-websocket:2.3.1")
+    implementation("com.google.zxing:core:3.5.3")
 }

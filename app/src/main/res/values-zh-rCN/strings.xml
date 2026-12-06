@@ -31,7 +31,7 @@
     <string name="guide_show_keyboard">显示输入法</string>
     <string name="guide_open_settings">打开输入法设置</string>
     <string name="guide_settings_unavailable">当前设备没有可用的输入法设置页，请使用上方的 adb 命令。</string>
-    <string name="guide_footer">M1 构建 · 扫码输入在 M2 加入 · GPL-3.0</string>
+    <string name="guide_footer">M2 构建 · 扫码输入已启用 · GPL-3.0</string>
     <string name="label_go_key" msgid="7845894543312353655">"前往"</string>
     <string name="label_next_key" msgid="8149787729891612242">"下个"</string>
     <string name="label_send_key" msgid="1803138506603147503">"发送"</string>
@@ -50,10 +50,10 @@
     <string name="keyboardview_keycode_right" msgid="7152000779741202144">"向右键"</string>
     <string name="keyboard_headset_required_to_hear_password" msgid="2529485509348781553">"需要插入耳机才能听到密码的按键声。"</string>
     <string name="keyboard_password_character_no_headset" msgid="7230328211341305612">"点。"</string>
-    <string name="hint_default">遥控器输入 · 扫码输入将在 M2 接入</string>
+    <string name="hint_default">点击左侧二维码，用手机输入长文本</string>
     <string name="hint_password">密码请用遥控器输入</string>
     <string name="hint_lang">中文输入将在二期支持</string>
-    <string name="hint_qr">扫码输入将在 M2 接入</string>
+    <string name="hint_qr">扫码输入已开启</string>
     <string name="key_start">开始</string>
     <string name="key_space">空格</string>
     <string name="key_lang">中/英</string>
@@ -65,4 +65,13 @@
     <string name="key_qr_line1">点击后扫码</string>
     <string name="key_qr_line2">跨屏输入更方便</string>
     <string name="key_qr_desc">扫码输入</string>
+    <string name="qr_title">手机扫码输入</string>
+    <string name="qr_waiting">等待手机连接</string>
+    <string name="qr_connected">已连接 %1$d 台手机</string>
+    <string name="qr_starting">正在启动局域网服务…</string>
+    <string name="qr_no_network">电视未连接局域网</string>
+    <string name="qr_error">局域网服务启动失败</string>
+    <string name="qr_password">当前输入框不支持扫码输入</string>
+    <string name="qr_last_prefix">最近上屏：%1$s</string>
+    <string name="qr_back_hint">按 OK 或 Back 返回键盘</string>
 </resources>

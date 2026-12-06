@@ -6,3 +6,7 @@
 
 # M1 custom keyboard
 -keep class com.keyboardtv.ime.keyboard.** { *; }
+
+# M2 LAN bridge
+-keep class org.nanohttpd.** { *; }
+-keep class com.google.zxing.** { *; }

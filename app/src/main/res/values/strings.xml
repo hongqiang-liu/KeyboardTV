@@ -36,7 +36,7 @@
     <string name="guide_show_keyboard">Show keyboard</string>
     <string name="guide_open_settings">Open keyboard settings</string>
     <string name="guide_settings_unavailable">This device does not expose a keyboard settings screen. Use the adb commands above.</string>
-    <string name="guide_footer">M1 build · QR/LAN input arrives in M2 · GPL-3.0</string>
+    <string name="guide_footer">M2 build · QR input enabled · GPL-3.0</string>
 
     <!-- Symbols that are commonly considered word separators in this language [DO NOT TRANSLATE] -->
     <string name="word_separators" translatable="false">\u0020.,;:!?\n()[]*&amp;@{}/&lt;&gt;_+=|&quot;</string>
@@ -99,10 +99,10 @@
     <string name="keyboard_headset_required_to_hear_password">Plug in a headset to hear password keys spoken.</string>
     <!-- The value of a keyboard key announced when accessibility is enabled and no headsed is used. [CHAR LIMIT=NONE] -->
     <string name="keyboard_password_character_no_headset">Dot.</string>
-    <string name="hint_default">Type with the remote · QR input arrives in M2</string>
+    <string name="hint_default">Tap the QR panel to type on your phone</string>
     <string name="hint_password">Use the remote to enter passwords</string>
     <string name="hint_lang">Chinese input is planned for phase 2</string>
-    <string name="hint_qr">QR input arrives in M2</string>
+    <string name="hint_qr">QR input is ready</string>
     <string name="key_start">Start</string>
     <string name="key_space">Space</string>
     <string name="key_lang">CN/EN</string>
@@ -114,4 +114,13 @@
     <string name="key_qr_line1">Scan to type</string>
     <string name="key_qr_line2">on your phone</string>
     <string name="key_qr_desc">QR input</string>
+    <string name="qr_title">Scan to type</string>
+    <string name="qr_waiting">Waiting for your phone</string>
+    <string name="qr_connected">%1$d phone(s) connected</string>
+    <string name="qr_starting">Starting LAN service…</string>
+    <string name="qr_no_network">TV is not connected to a LAN</string>
+    <string name="qr_error">LAN service failed to start</string>
+    <string name="qr_password">QR input is disabled for password fields</string>
+    <string name="qr_last_prefix">Last sent: %1$s</string>
+    <string name="qr_back_hint">Press OK or Back to return to the keyboard</string>
 </resources>

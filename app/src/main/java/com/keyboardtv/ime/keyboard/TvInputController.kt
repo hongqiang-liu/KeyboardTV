@@ -4,11 +4,11 @@ import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.text.InputType
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import com.keyboardtv.ime.R
+import com.keyboardtv.ime.input.EditorInfoUtils
 
 /**
  * Connects the TV keyboard surface to InputConnection and D-pad key events.
@@ -16,8 +16,13 @@ import com.keyboardtv.ime.R
 class TvInputController(
     private val service: InputMethodService,
     private val view: KeyboardSurface,
-    private val hintView: TextView
+    private val hintView: TextView,
+    private val host: Host
 ) : KeyboardSurface.Listener {
+
+    interface Host {
+        fun onShowQr()
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private var editorInfo: EditorInfo? = null
@@ -37,18 +42,22 @@ class TvInputController(
         shift = false
         view.setMode(mode)
         view.setShift(false)
-        view.setActionLabel(actionLabel(info))
+        view.setActionLabel(EditorInfoUtils.actionLabel(service, info))
         updateDefaultHint()
     }
 
     fun onStartInputView() {
         view.requestFocus()
-        view.focusInitial(if (isNumeric()) "num_5" else "letter_k")
+        view.focusInitial(if (EditorInfoUtils.isNumeric(editorInfo)) "num_5" else "letter_k")
         updateDefaultHint()
     }
 
     fun onFinishInputView() {
         handler.removeCallbacks(resetHint)
+    }
+
+    fun refreshHint() {
+        updateDefaultHint()
     }
 
     fun handleKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -106,9 +115,13 @@ class TvInputController(
             KeyAction.SPACE -> commit(" ")
             KeyAction.LEFT -> moveCursor(left = true)
             KeyAction.RIGHT -> moveCursor(left = false)
-            KeyAction.QR -> showHint(
-                if (isPassword()) R.string.hint_password else R.string.hint_qr
-            )
+            KeyAction.QR -> {
+                if (EditorInfoUtils.isPassword(editorInfo)) {
+                    showHint(R.string.hint_password)
+                } else {
+                    host.onShowQr()
+                }
+            }
         }
     }
 
@@ -161,40 +174,10 @@ class TvInputController(
         }
     }
 
-    private fun actionLabel(info: EditorInfo): String {
-        val explicit = info.actionLabel?.toString()?.trim()
-        if (!explicit.isNullOrEmpty()) return explicit
-        return when (info.imeOptions and EditorInfo.IME_MASK_ACTION) {
-            EditorInfo.IME_ACTION_GO -> service.getString(R.string.label_go_key)
-            EditorInfo.IME_ACTION_SEARCH -> service.getString(R.string.label_search_key)
-            EditorInfo.IME_ACTION_SEND -> service.getString(R.string.label_send_key)
-            EditorInfo.IME_ACTION_NEXT -> service.getString(R.string.label_next_key)
-            else -> service.getString(R.string.key_start)
-        }
-    }
-
-    private fun isNumeric(): Boolean {
-        val inputType = editorInfo?.inputType ?: return false
-        return when (inputType and InputType.TYPE_MASK_CLASS) {
-            InputType.TYPE_CLASS_NUMBER,
-            InputType.TYPE_CLASS_PHONE,
-            InputType.TYPE_CLASS_DATETIME -> true
-            else -> false
-        }
-    }
-
-    private fun isPassword(): Boolean {
-        val inputType = editorInfo?.inputType ?: return false
-        if ((inputType and InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT) return false
-        val variation = inputType and InputType.TYPE_MASK_VARIATION
-        return variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
-            variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
-            variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
-    }
-
     private fun updateDefaultHint() {
         hintView.text = service.getString(
-            if (isPassword()) R.string.hint_password else R.string.hint_default
+            if (EditorInfoUtils.isPassword(editorInfo)) R.string.hint_password
+            else R.string.hint_default
         )
     }
 

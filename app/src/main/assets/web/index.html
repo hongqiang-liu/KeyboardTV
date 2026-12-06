@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0e10">
+  <meta name="referrer" content="no-referrer">
+  <title>KeyboardTV 手机输入</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div id="status" class="status connecting">
+        <span class="dot"></span>
+        <span id="statusText">连接中…</span>
+      </div>
+      <div class="brand">KeyboardTV</div>
+    </header>
+
+    <section class="card">
+      <label class="sr-only" for="input">输入内容</label>
+      <textarea id="input" rows="6" autofocus autocapitalize="sentences"
+        autocomplete="off" spellcheck="false"
+        placeholder="在手机上输入，发送到电视…"></textarea>
+
+      <div class="toolbar">
+        <button type="button" data-key="BACKSPACE" title="退格">⌫</button>
+        <button type="button" data-action="CLEAR" title="清空">清空</button>
+        <button type="button" data-key="LEFT" title="光标左移">←</button>
+        <button type="button" data-key="RIGHT" title="光标右移">→</button>
+        <button type="button" data-action="ENTER" id="enterBtn" title="回车">回车</button>
+      </div>
+
+      <button type="button" id="send" class="primary">发送到电视</button>
+
+      <div class="options">
+        <label class="check">
+          <input type="checkbox" id="enterSend" checked>
+          <span>回车发送</span>
+        </label>
+        <span id="count" class="count">0 字</span>
+      </div>
+
+      <div id="last" class="last">等待输入…</div>
+
+      <button type="button" id="hide" class="secondary">收起电视键盘</button>
+    </section>
+
+    <footer>局域网直连 · 无需安装 App · 电视与手机需在同一网络</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

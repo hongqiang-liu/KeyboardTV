@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | v0.2（M1 已实现） |
+| 文档版本 | v0.3（M2 已实现） |
 | 日期 | 2026-12-06 |
 | 目标平台 | Android TV / AOSP 电视盒子，Android 6.0+（minSdk 23） |
 | 一期目标 | 遥控器输入数字/英文/符号 + 局域网扫码输入 |
@@ -73,10 +73,10 @@
 
 - 将包名与应用 ID 从 `com.android.inputmethod.leanback` 改为本项目包名（占位：`com.keyboardtv.ime`）；
 - M0 先禁用语音/联想/自动空格（不申请 `RECORD_AUDIO`），M1 再清理语音相关代码；
-- 输入视图左侧增加二维码入口（M2 前为占位）；
+- 输入视图左侧增加二维码入口（M2 已接入扫码服务）；
 - 保留 Apache-2.0 文件头，在 `NOTICE` 中注明来源。
 
-> **M1 实现变更（2026-12-06）**：输入视图已替换为自研 `KeyboardSurface` + `TvInputController`，实现参考图的三栏布局与深色主题；LeanbackIME 的视图/语音代码暂时保留但不再使用，计划 M2 前清理。服务仍为 `InputMethodService`，D-pad 方案不变。
+> **M1 实现变更（2026-12-06）**：输入视图已替换为自研 `KeyboardSurface` + `TvInputController`，实现参考图的三栏布局与深色主题；LeanbackIME 的视图/语音代码暂时保留但不再使用，计划后续清理。服务仍为 `InputMethodService`，D-pad 方案不变。
 
 ### 2.3 与 trime / rime-ice 的关系
 
@@ -155,21 +155,20 @@ KeyboardTV/
 │     │  ├─ keyboard/TvKeyboardLayout.kt       # 键位定义（字母/符号/数字/功能）
 │     │  ├─ keyboard/TvInputController.kt      # InputConnection、模式、Shift、动作
 │     │  ├─ keyboard/TvKey.kt                  # 键模型
+│     │  ├─ input/EditorInfoUtils.kt           # 输入类型/动作文案
+│     │  ├─ qr/QrCodeGenerator.kt              # ZXing 二维码
+│     │  ├─ qr/QrPanelView.kt                  # 扫码面板
+│     │  ├─ lan/LanBridge.kt                   # 服务生命周期/token/IP
+│     │  ├─ lan/TvHttpServer.kt                # HTTP + WebSocket
+│     │  ├─ lan/InputSink.kt                   # 输入操作接口
+│     │  ├─ lan/NetworkAddress.kt              # IPv4 发现
 │     │  ├─ KeyboardController.java            # 旧 LeanbackIME 控制器（未使用，待清理）
 │     │  ├─ KeyboardContainer.java             # 旧视图容器（未使用，待清理）
-│     │  ├─ qr/QrPanelView.kt                  # M2
-│     │  ├─ lan/LanBridge.kt                   # M2
-│     │  ├─ lan/HttpServer.kt                  # M2
-│     │  ├─ lan/WsSession.kt                   # M2
-│     │  ├─ lan/InputDispatcher.kt             # M2
-│     │  ├─ lan/SessionToken.kt                # M2
-│     │  ├─ lan/NetworkAddress.kt              # M2
-│     │  ├─ proto/Protocol.kt                  # M2
 │     │  ├─ ui/GuideActivity.kt
-│     │  └─ settings/AppPrefs.kt
-│     ├─ assets/web/index.html                 # M2
-│     ├─ assets/web/style.css                  # M2
-│     ├─ assets/web/app.js                     # M2
+│     │  └─ settings/AppPrefs.kt               # 计划中
+│     ├─ assets/web/index.html
+│     ├─ assets/web/style.css
+│     ├─ assets/web/app.js
 │     ├─ res/layout/activity_guide.xml
 │     └─ res/xml/method.xml
 ├─ docs/technical-design.md
@@ -189,10 +188,10 @@ KeyboardTV/
 | `onStartInput` | 保存 `EditorInfo`；重置模式/Shift；更新动作键文案与提示 |
 | `onStartInputView` | 初始焦点（字母 `k` / 数字 `5`）；刷新提示 |
 | `onKeyDown/onKeyUp` | 方向键移动焦点；OK 在 up 时提交；退格/Back 特殊处理 |
-| `onFinishInputView` | 清理临时提示回调 |
-| `onDestroy` | 停止回调与控制器引用 |
+| `onFinishInputView` | 停止 `LanBridge`、隐藏扫码面板、清理提示回调 |
+| `onDestroy` | 停止 `LanBridge` 与控制器引用 |
 
-M2 会在此表中加入 `LanBridge` 启停与二维码会话刷新。
+M2 已加入 `LanBridge` 启停、二维码状态刷新与手机输入。
 
 其它约定：
 
@@ -205,7 +204,7 @@ M2 会在此表中加入 `LanBridge` 启停与二维码会话刷新。
 
 M1 按参考图实现为**三栏 + 顶部提示条**：
 
-- 左：二维码入口（M2 前为占位）、3×4 数字区（`1–9`、`.com`、`0`、`@`）；
+- 左：二维码入口（M2 已接入）、3×4 数字区（`1–9`、`.com`、`0`、`@`）；
 - 中：7×4 字母区（`abcdefg` / `hijklmn` / `opqrstu` / `vwxyz` + `←` `→`）；
 - 右：2×4 功能列（Shift / 收起键盘；`中/英` / 退格；`123.!` / `开始`（跨两行）；`空格`）；
 - 顶：蓝色提示条（默认“遥控器输入 · 扫码输入将在 M2 接入”，中英/密码/扫码时切换提示）。
@@ -223,7 +222,7 @@ M1 按参考图实现为**三栏 + 顶部提示条**：
 - 初始焦点默认落在字母 `k`（与参考图一致）；数字类输入框初始焦点落在数字 `5`。
 - 按键字号随键宽缩放；键高约 48–64dp（按屏幕宽度计算，限制在 36–80dp）。
 - `中/英` 在 M1 只显示“二期支持”提示，拼音输入在二期接入。
-- 旧 LeanbackIME 的 11×5 视图代码保留但未使用，M2 前清理。
+- 旧 LeanbackIME 的 11×5 视图代码保留但未使用，计划后续清理。
 
 ### 4.3 D-pad 交互
 
@@ -288,7 +287,7 @@ M1 的按键重复依赖 `KeyEvent.repeatCount`，未实现自定义长按计时
 
 ### 4.7 二维码面板
 
-**M1 状态**：左侧二维码入口已按参考图绘制，可聚焦；按下后顶部提示“扫码输入将在 M2 接入”。完整面板与 LAN 服务在 M2 实现。
+**M2 状态**：左侧二维码入口打开全屏扫码面板；面板显示 ZXing 二维码、URL、连接状态、最近上屏与返回提示。按 OK/Back 或点击面板返回键盘。
 
 - 触发：扫码键；或 URL/邮箱输入框获得焦点且输入框为空时，默认选中扫码键（不自动全屏弹出）。
 - 布局：二维码居中（约 320dp），下方显示 `http://<ip>:<port>/?t=<token>`、连接状态、已连接台数、最近一次上屏文本（截断 40 字）。
@@ -340,7 +339,7 @@ STOPPED ──start()──► STARTING ──成功──► RUNNING
 ```
 
 - `onStartInputView` 且输入框允许扫码 → `start()`。
-- `onFinishInputView` → 延迟 3 秒 `stop()`；若期间重新显示输入视图则取消停止。
+- `onFinishInputView` → 立即 `stop()`；页面断开，重新显示输入视图后以同一 token 重启并自动重连。
 - 密码框 → 立即 `stop()` 并断开客户端。
 - `onDestroy` → 立即 `stop()`。
 - `start()/stop()` 必须幂等；重复调用不产生新线程/新端口。
@@ -348,8 +347,8 @@ STOPPED ──start()──► STARTING ──成功──► RUNNING
 
 ### 5.3 会话与 token
 
-- 每次 IME 服务创建时生成 128-bit 随机 token（`SecureRandom`），Base64 URL-safe 无填充（约 22 字符）。
-- token 在 IME 服务生命周期内保持不变；进程重启或用户点“重新配对”时轮换。
+- 每次 IME 服务创建时生成 128-bit 随机 token（`SecureRandom`），32 字符十六进制，便于放进 URL/二维码。
+- token 在 IME 服务生命周期内保持不变，服务停止/重启不轮换；IME 进程重启时轮换。
 - 页面 URL：`http://<ip>:<port>/?t=<token>`；WebSocket：`ws://<ip>:<port>/ws?t=<token>`。
 - 校验使用常量时间比较（`MessageDigest.isEqual`）。
 - token 不写入日志、不持久化到磁盘。
@@ -369,7 +368,7 @@ STOPPED ──start()──► STARTING ──成功──► RUNNING
 |---|---|---|
 | GET | `/` 或 `/index.html` | 返回内置网页；校验 `t`，失败返回 `403` |
 | GET | `/style.css`、`/app.js` | 静态资源；不含敏感数据，不校验 token |
-| GET | `/health` | `{"ok":true,"version":"0.1.0"}`，不返回敏感信息 |
+| GET | `/health` | `{"ok":true,"version":"0.2.0"}`，不返回敏感信息 |
 | GET | `/favicon.ico` | `204` |
 | GET | `/ws`（Upgrade） | WebSocket 握手；校验 `t`，失败关闭 `4401` |
 | 其它 | — | `404`，不提供文件系统访问 |
@@ -397,7 +396,7 @@ Content-Security-Policy: default-src 'self'; connect-src 'self' ws:; img-src 'se
 | `type` | 字段 | 说明 |
 |---|---|---|
 | `text` | `text`（≤ 16000 字符）、`id`（可选） | 在当前光标处提交文本 |
-| `key` | `key`：`BACKSPACE`/`LEFT`/`RIGHT`/`UP`/`DOWN`/`HOME`/`END`/`ENTER`；`repeat`（1–20） | 执行编辑按键 |
+| `key` | `key`：`BACKSPACE`/`LEFT`/`RIGHT`/`ENTER`；`repeat`（1–20） | 执行编辑按键；`UP/DOWN/HOME/END` 预留给后续 |
 | `action` | `action`：`ENTER`/`HIDE`/`CLEAR` | 编辑器动作 |
 | `ping` | `ts` | 心跳 |
 
@@ -413,7 +412,7 @@ Content-Security-Policy: default-src 'self'; connect-src 'self' ws:; img-src 'se
 
 | `type` | 字段 | 说明 |
 |---|---|---|
-| `hello` | `session`、`serverVersion`、`editor` | 连接成功；`editor.kind` 为 `text/number/url/password/multiline`，`editor.actionLabel` 用于手机端按钮文案 |
+| `hello` | `serverVersion` | 连接成功；当前实现发送版本号，`editor` 信息在后续补充 |
 | `ack` | `id`、`ok`、`error`（可选） | 消息处理结果 |
 | `state` | `clients`、`imeVisible` | 连接数/可见状态 |
 | `error` | `code`、`message` | 协议错误 |
@@ -422,7 +421,7 @@ Content-Security-Policy: default-src 'self'; connect-src 'self' ws:; img-src 'se
 示例：
 
 ```json
-{"v":1,"type":"hello","session":"K7...","serverVersion":"0.1.0","editor":{"kind":"url","actionLabel":"前往"}}
+{"v":1,"type":"hello","serverVersion":"0.2.0"}
 {"v":1,"type":"ack","id":"m1","ok":true}
 ```
 
@@ -568,12 +567,14 @@ Content-Security-Policy: default-src 'self'; connect-src 'self' ws:; img-src 'se
 ### 7.2 依赖
 
 ```kotlin
-// M0：仅 Android Framework，无第三方依赖。
-// M2 扫码里程碑再引入：
-// implementation("org.nanohttpd:nanohttpd:2.3.1")
-// implementation("org.nanohttpd:nanohttpd-websocket:2.3.1")
-// implementation("com.google.zxing:core:3.5.3")
+// M0/M1：仅 Android Framework。
+// M2：
+implementation("org.nanohttpd:nanohttpd:2.3.1")
+implementation("org.nanohttpd:nanohttpd-websocket:2.3.1")
+implementation("com.google.zxing:core:3.5.3")
 ```
+
+注意：NanoHTTPD 2.3.1 的类仍在 `fi.iki.elonen` 包下（`NanoWSD`、`WebSocket` 为其嵌套类）。
 
 - 不引入 Google Play Services、Firebase、统计 SDK。
 - R8 需保留：IME 服务、XML 中引用的自定义 View、NanoHTTPD 相关类、ZXing 生成器。
@@ -774,6 +775,9 @@ interface PinyinEngine {
 - [ ] 断网/端口占用/错误 token 均有明确提示。
 - [ ] 手机断线后自动重连，无需重新扫码。
 - [ ] 日志中不出现用户输入内容。
+- [x] QR 面板显示二维码/URL；手机页可打开并连接（M2 实测）。
+- [x] WebSocket 文本、中文、退格、清空、方向、回车、隐藏均生效（M2 实测）。
+- [x] 错误 token 返回 403；连接数/最近上屏/密码停服正常。
 - [ ] release 构建可安装、可运行，APK ≤ 5MB。
 - [ ] `NOTICE`/许可证文件完整。
 
@@ -785,7 +789,7 @@ interface PinyinEngine {
 |---|---|---|---|
 | M0 技术验证 | Gradle 工程、IME 服务、LeanbackIME 键盘、D-pad 焦点、上屏 | 3–4 | ✅ 已完成：构建/lint 通过；HT2（RK3528/Android 13）实测 D-pad 焦点、字母/退格/Shift/符号上屏、完成键与 Back 收起 |
 | M1 键盘完善 | ✅ 已完成：深色三栏布局、焦点、Shift/符号/动作键、顶部提示 | 4–6 | HT2 实测通过 |
-| M2 扫码闭环 | HTTP/WS、token、手机页、二维码面板、上屏与编辑动作 | 5–7 | 手机扫码后完整操作 TV 输入框 |
+| M2 扫码闭环 | ✅ HTTP/WS、token、手机页、二维码面板、上屏与编辑动作 | 5–7 | HT2 端到端实测通过 |
 | M3 健壮性 | 网络异常、密码策略、生命周期、引导页、国际化 | 4–6 | 异常矩阵通过，提示清晰 |
 | M4 测试发布 | 多设备测试、CI、文档、首个 release | 3–5 | 验收清单全部通过 |
 | 二期 | 拼音引擎 + 词库管线 + 候选栏 | 15–30 | 基础拼音可用，体积/延迟达标 |
@@ -817,7 +821,7 @@ interface PinyinEngine {
 2. **常驻数字九宫格**：M1 已按参考图采用；旧规则网格方案保留在历史提交中。
 3. **release 签名与发布渠道**：GitHub Releases / F-Droid / 仅源码，需确认。
 4. **二期引擎选择**：先做方案 A，按实测质量决定是否切换 librime。
-5. **二维码默认行为**：URL 输入框是否自动切换到扫码面板（建议首次提示，后续记忆用户选择）。
+5. **二维码默认行为**：M2 采用显式打开（左方向键到二维码 + OK），不自动弹出；后续可按输入类型优化。
 
 ---
 
