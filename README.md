@@ -17,7 +17,7 @@
 ## M2 已具备
 
 - 左侧二维码入口打开全屏 QR 面板：二维码、URL、连接状态、最近上屏内容、返回提示。
-- 电视端单端口 HTTP + WebSocket 服务（默认 `8080`，冲突时尝试 `8081–8090`），128-bit 随机 token。
+- 电视端单端口 HTTP + WebSocket 服务（默认 `38001`，冲突时尝试 `38002–38100`），128-bit 随机 token。
 - 手机浏览器扫码即用，无需安装 App：输入文字、退格、清空、左右光标、回车、收起电视键盘。
 - 协议带 `ack`；显示已连接手机数；最近一次上屏预览。
 - 服务只在输入视图显示期间运行；密码输入框会停止服务并禁止扫码；服务端不记录输入内容。
@@ -27,11 +27,12 @@
 
 实测记录（HT2 / Android 13）：
 
-- `GET /health` 返回 0.2.0；错误 token 返回 403；
+- `GET /health`（端口 `38001`）返回 0.2.0；错误 token 返回 403；
 - 手机页可打开并显示“已连接电视”；
 - WebSocket 发送 `hello from phone`、中文 `手机扫码输入测试` 均成功上屏；
 - 退格删除、连接数状态、最近上屏预览正常；
 - 二维码面板按 Back/OK 返回键盘；收起键盘后服务停止，重新显示后重启。
+- 签名 release（versionCode 2 / 0.2.0）已安装到 HT2；默认输入法恢复为 LatinIME，KeyboardTV 保持启用。
 
 ## M0 已具备
 
@@ -66,6 +67,25 @@ gradlew.bat :app:assembleDebug
 ```
 
 产物：`app/build/outputs/apk/debug/app-debug.apk`
+
+Release 构建：
+
+```bash
+./gradlew :app:assembleRelease
+```
+
+产物：`app/build/outputs/apk/release/app-release.apk`
+
+Release 签名从仓库根目录的 `keystore.properties` 读取（该文件与 keystore 均被 `.gitignore` 排除，不要提交）：
+
+```properties
+storeFile=C:/path/to/release.jks
+storePassword=******
+keyAlias=keyboardtv
+keyPassword=******
+```
+
+没有 `keystore.properties` 时 release 产物不签名，不能直接安装。debug 与 release 签名不同，切换安装前需先卸载旧包。
 
 > 注意：AGP 8.11 不支持 JDK 25；请把 Gradle JDK 指向 17 或 21。
 

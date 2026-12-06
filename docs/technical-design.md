@@ -325,7 +325,7 @@ M1 的按键重复依赖 `KeyEvent.repeatCount`，未实现自定义长按计时
 | JSON | `org.json`（Android 内置） | 避免额外依赖 |
 | 并发 | 线程 + 主线程 Handler | 网络线程只解析，UI/InputConnection 回主线程 |
 
-- 默认端口 `8080`；被占用时依次尝试 `8081–8090`，成功后记录到 `SharedPreferences`，下次优先使用。
+- 默认端口 `38001`；被占用时依次尝试 `38002–38100`。当前不持久化端口，每次服务启动重新尝试。
 - 服务 `bind 0.0.0.0`，仅监听局域网；不申请额外网络权限（`INTERNET` 为普通权限）。
 - 页面与 WS 使用同一端口，减少防火墙/路由器变量。
 
@@ -488,7 +488,7 @@ Content-Security-Policy: default-src 'self'; connect-src 'self' ws:; img-src 'se
 | 场景 | 表现 | 处理 |
 |---|---|---|
 | 电视无网络 | 二维码面板显示“无网络” | 键盘仍可用；网络恢复后点“重试” |
-| 端口被占用 | 自动尝试 8081–8090 | 全部失败则显示错误 + 重试 |
+| 端口被占用 | 自动尝试 38002–38100 | 全部失败则显示错误 + 重试 |
 | 手机与电视不同网段 | 页面打不开/WS 超时 | 面板提示同网段、AP 隔离、手动地址 |
 | token 失效 | 页面 403 | 页面提示“重新扫码”；电视端刷新二维码 |
 | 手机锁屏/切后台 | WS 断开 | 页面 `visibilitychange` 重连；指数退避 0.5→5s |
@@ -611,6 +611,10 @@ implementation("com.google.zxing:core:3.5.3")
 ```bash
 ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+# release（需本地 keystore.properties，已 gitignore）
+./gradlew :app:assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
 adb shell ime list -a
 adb shell ime enable com.keyboardtv.ime/.service.TvImeService
 adb shell ime set com.keyboardtv.ime/.service.TvImeService
@@ -634,7 +638,7 @@ adb shell input keyevent KEYCODE_DPAD_CENTER
 
 | 指标 | 目标 |
 |---|---|
-| APK | ≤ 5MB（无原生库） |
+| APK | ≤ 5MB（M2 release 实测约 1.2MB） |
 | 输入法弹出 | ≤ 150ms |
 | 按键上屏延迟 | ≤ 50ms |
 | 服务启动 | ≤ 100ms |
@@ -750,7 +754,7 @@ interface PinyinEngine {
 
 - Wi-Fi / 有线 / 双网卡；
 - 路由器 AP 隔离开启/关闭；
-- 端口 8080 被占用；
+- 端口 38001 被占用；
 - 手机锁屏、切后台、断网、恢复；
 - 错误 token、过期 token；
 - 2–3 台手机同时连接；
@@ -778,7 +782,7 @@ interface PinyinEngine {
 - [x] QR 面板显示二维码/URL；手机页可打开并连接（M2 实测）。
 - [x] WebSocket 文本、中文、退格、清空、方向、回车、隐藏均生效（M2 实测）。
 - [x] 错误 token 返回 403；连接数/最近上屏/密码停服正常。
-- [ ] release 构建可安装、可运行，APK ≤ 5MB。
+- [x] release 构建已签名并安装到 HT2；APK 约 1.2MB。
 - [ ] `NOTICE`/许可证文件完整。
 
 ---
@@ -808,7 +812,7 @@ interface PinyinEngine {
 | 局域网隔离/多网卡导致扫码失败 | 中/中 | 多地址展示、手动输入、诊断提示 |
 | 本地 HTTP 服务被滥用 | 中/中 | token、会话期启动、限流限长、密码禁用、不记录内容 |
 | LeanbackIME 代码偏老/API 废弃 | 中/中 | 代码面小、自行维护；compileSdk 35 回归；必要时替换 View 层 |
-| 端口冲突 | 低/低 | 8080–8090 自动尝试，失败重试 |
+| 端口冲突 | 低/低 | 38001–38100 自动尝试，失败重试 |
 | 二期拼音质量不足 | 中/中 | 先做轻量引擎；接口不变，可切换 librime |
 | 词库许可 | 低/中 | 整体 GPL-3.0，保留来源与许可声明 |
 | 定时/进程回收导致 token 轮换 | 中/低 | 页面自动重连 + 重新扫码提示 |
@@ -829,7 +833,7 @@ interface PinyinEngine {
 
 ```
 手机                                  电视
- │  扫码打开 http://192.168.1.20:8080/?t=XXXX
+ │  扫码打开 http://192.168.1.20:38001/?t=XXXX
  │──────── GET /?t=XXXX ───────────────►│
  │◄─────── index.html ──────────────────│
  │──────── WS /ws?t=XXXX ──────────────►│

@@ -112,7 +112,7 @@ class LanBridge(
     }
 
     companion object {
-        private const val MIN_PORT = 8080
-        private const val MAX_PORT = 8090
+        private const val MIN_PORT = 38001
+        private const val MAX_PORT = 38100
     }
 }
