@@ -15,4 +15,12 @@
     <color name="tv_qr_icon_bg">#2A2A2E</color>
     <color name="tv_ok">#34D399</color>
     <color name="tv_error">#F87171</color>
+    <color name="tv_page_bg">#0A0C10</color>
+    <color name="tv_hero_start">#1A2740</color>
+    <color name="tv_hero_end">#10141C</color>
+    <color name="tv_card">#12151B</color>
+    <color name="tv_card_stroke">#232936</color>
+    <color name="tv_accent_soft">#16233B</color>
+    <color name="tv_accent_light">#93C5FD</color>
+    <color name="tv_warn">#FBBF24</color>
 </resources>

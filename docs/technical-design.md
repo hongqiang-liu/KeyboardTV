@@ -300,16 +300,17 @@ M1 的按键重复依赖 `KeyEvent.repeatCount`，未实现自定义长按计时
 - 焦点默认落在“返回键盘”，`BACK` 也返回键盘。
 - 二维码使用 ZXing `QRCodeWriter` 生成 512×512 位图，白底黑码，留 4 模块静区；每次会话/地址变化时重建。
 
-### 4.8 引导页
+### 4.8 主页与状态
 
-- 声明 `LEANBACK_LAUNCHER`，电视桌面可见。
-- 内容：
-  1. 启用输入法步骤（AOSP：设置 → 系统 → 语言和输入法 → 虚拟键盘 → 管理键盘）；
-  2. `adb shell ime enable com.keyboardtv.ime/.service.TvImeService`；
-  3. `adb shell ime set com.keyboardtv.ime/.service.TvImeService`；
-  4. 测试输入框（`EditText`），可直接体验遥控器与扫码；
-  5. 版本、开源许可、项目地址。
-- 引导页使用 D-pad 可聚焦的普通按钮，不依赖触摸。
+- 声明 `LEANBACK_LAUNCHER`，电视桌面可见；启动后停留在产品主页，不自动弹出键盘。
+- 主页结构：
+  1. 品牌 Hero：图标、名称、定位语、当前输入法状态；
+  2. 主操作：打开输入法设置（状态未启用时提示启用）；
+  3. 快速开始、功能、试用、隐私四张卡片；
+  4. 试用输入框 + “唤起键盘”按钮；
+  5. 版本号从 `PackageInfo` 动态读取，GPL-3.0 许可说明。
+- 状态判断：`InputMethodManager.enabledInputMethodList` + `Settings.Secure.DEFAULT_INPUT_METHOD`，区分“当前输入法 / 已启用未选中 / 未启用”。
+- 不再展示 adb 命令、构建里程碑等调试信息；D-pad 初始焦点落在主操作按钮。
 
 ---
 

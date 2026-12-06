@@ -20,18 +20,8 @@
     <string name="app_name">KeyboardTV</string>
     <string name="ime_name">KeyboardTV</string>
     <string name="ime_service_name">KeyboardTV 输入法</string>
-    <string name="guide_title">KeyboardTV</string>
-    <string name="guide_intro">面向电视遥控器的输入法。长文本输入时，用手机扫码在网页上打字。</string>
-    <string name="guide_steps">1. 在电视设置 → 系统 → 语言和输入法 → 虚拟键盘中启用 KeyboardTV。\n2. 将 KeyboardTV 设为当前输入法。\n3. 聚焦下方测试框，按遥控器 OK 键试用。</string>
-    <string name="guide_adb_title">也可以用 adb 启用：</string>
-    <string name="guide_adb">adb shell ime enable com.keyboardtv.ime/.service.TvImeService\nadb shell ime set com.keyboardtv.ime/.service.TvImeService</string>
-    <string name="guide_test_label">测试输入框</string>
-    <string name="guide_test_hint">在这里用遥控器输入</string>
     <string name="subtype_label">英文（美国）</string>
-    <string name="guide_show_keyboard">显示输入法</string>
-    <string name="guide_open_settings">打开输入法设置</string>
-    <string name="guide_settings_unavailable">当前设备没有可用的输入法设置页，请使用上方的 adb 命令。</string>
-    <string name="guide_footer">M2 构建 · 扫码输入已启用 · GPL-3.0</string>
+    <string name="guide_settings_unavailable">当前设备没有可用的输入法设置页，请从电视设置中手动打开。</string>
     <string name="label_go_key" msgid="7845894543312353655">"前往"</string>
     <string name="label_next_key" msgid="8149787729891612242">"下个"</string>
     <string name="label_send_key" msgid="1803138506603147503">"发送"</string>
@@ -74,4 +64,38 @@
     <string name="qr_password">当前输入框不支持扫码输入</string>
     <string name="qr_last_prefix">最近上屏：%1$s</string>
     <string name="qr_back_hint">按 OK 或 Back 返回键盘</string>
+    <string name="home_status_dot" translatable="false">●</string>
+    <string name="home_kicker">ANDROID TV 输入法</string>
+    <string name="home_tagline">遥控器负责短输入，手机负责长文本</string>
+    <string name="home_status_current">已启用 · 当前输入法</string>
+    <string name="home_status_enabled">已启用 · 未设为当前</string>
+    <string name="home_status_disabled">尚未启用</string>
+    <string name="home_primary_settings">打开输入法设置</string>
+    <string name="home_primary_settings_short">输入法设置</string>
+    <string name="home_primary_enable">启用 KeyboardTV</string>
+    <string name="home_section_start">快速开始</string>
+    <string name="home_start_title">3 步开始</string>
+    <string name="home_step1_title">打开输入法设置</string>
+    <string name="home_step1_desc">在电视设置中启用 KeyboardTV</string>
+    <string name="home_step2_title">设为当前输入法</string>
+    <string name="home_step2_desc">在虚拟键盘列表中选择 KeyboardTV</string>
+    <string name="home_step3_title">开始输入</string>
+    <string name="home_step3_desc">聚焦任意输入框，按遥控器 OK 唤起键盘</string>
+    <string name="home_section_features">功能</string>
+    <string name="home_feature1_title">手机扫码输入</string>
+    <string name="home_feature1_desc">中文、链接、长文本，在手机上输入后实时上屏</string>
+    <string name="home_feature2_title">遥控器友好</string>
+    <string name="home_feature2_desc">数字、英文、符号分栏布局，方向键即可操作</string>
+    <string name="home_feature3_title">本地优先</string>
+    <string name="home_feature3_desc">局域网直连，无账号、无云端、无输入记录</string>
+    <string name="home_try_section">试一试</string>
+    <string name="home_try_title">在电视上输入</string>
+    <string name="home_try_desc">聚焦下方输入框按 OK，或点击按钮唤起键盘</string>
+    <string name="home_try_button">唤起键盘</string>
+    <string name="home_test_hint">在这里输入，试试遥控器与扫码</string>
+    <string name="home_privacy_section">隐私</string>
+    <string name="home_privacy_title">数据留在本地</string>
+    <string name="home_privacy_desc">无需登录 · 无云端 · 不记录输入内容</string>
+    <string name="home_license">GPL-3.0 开源</string>
+    <string name="home_version">KeyboardTV v%1$s</string>
 </resources>

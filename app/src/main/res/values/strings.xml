@@ -25,18 +25,8 @@
     <string name="ime_service_name">KeyboardTV 输入法</string>
 
     <!-- Guide activity -->
-    <string name="guide_title" translatable="false">KeyboardTV</string>
-    <string name="guide_intro">A remote-friendly Android TV keyboard. Scan the QR code to type long text on your phone.</string>
-    <string name="guide_steps">1. Enable KeyboardTV in TV Settings → System → Languages &amp; input → Virtual keyboard.\n2. Select KeyboardTV as the current keyboard.\n3. Focus the test field below and press OK.</string>
-    <string name="guide_adb_title">Or enable it with adb:</string>
-    <string name="guide_adb" translatable="false">adb shell ime enable com.keyboardtv.ime/.service.TvImeService\nadb shell ime set com.keyboardtv.ime/.service.TvImeService</string>
-    <string name="guide_test_label">Test input</string>
-    <string name="guide_test_hint">Use the remote to type here</string>
     <string name="subtype_label">English (US)</string>
-    <string name="guide_show_keyboard">Show keyboard</string>
-    <string name="guide_open_settings">Open keyboard settings</string>
-    <string name="guide_settings_unavailable">This device does not expose a keyboard settings screen. Use the adb commands above.</string>
-    <string name="guide_footer">M2 build · QR input enabled · GPL-3.0</string>
+    <string name="guide_settings_unavailable">This device has no keyboard settings screen. Open it from TV Settings.</string>
 
     <!-- Symbols that are commonly considered word separators in this language [DO NOT TRANSLATE] -->
     <string name="word_separators" translatable="false">\u0020.,;:!?\n()[]*&amp;@{}/&lt;&gt;_+=|&quot;</string>
@@ -123,4 +113,38 @@
     <string name="qr_password">QR input is disabled for password fields</string>
     <string name="qr_last_prefix">Last sent: %1$s</string>
     <string name="qr_back_hint">Press OK or Back to return to the keyboard</string>
+    <string name="home_status_dot" translatable="false">●</string>
+    <string name="home_kicker">ANDROID TV KEYBOARD</string>
+    <string name="home_tagline">Short input on the remote. Long text on your phone.</string>
+    <string name="home_status_current">Enabled · Current keyboard</string>
+    <string name="home_status_enabled">Enabled · Not the current keyboard</string>
+    <string name="home_status_disabled">Not enabled</string>
+    <string name="home_primary_settings">Open keyboard settings</string>
+    <string name="home_primary_settings_short">Keyboard settings</string>
+    <string name="home_primary_enable">Enable KeyboardTV</string>
+    <string name="home_section_start">GET STARTED</string>
+    <string name="home_start_title">Three steps</string>
+    <string name="home_step1_title">Open keyboard settings</string>
+    <string name="home_step1_desc">Enable KeyboardTV in your TV settings</string>
+    <string name="home_step2_title">Select KeyboardTV</string>
+    <string name="home_step2_desc">Choose it from the virtual keyboard list</string>
+    <string name="home_step3_title">Start typing</string>
+    <string name="home_step3_desc">Focus any text field and press OK on the remote</string>
+    <string name="home_section_features">WHY KEYBOARDTV</string>
+    <string name="home_feature1_title">Scan and type on your phone</string>
+    <string name="home_feature1_desc">Chinese, links and long text appear on the TV in real time</string>
+    <string name="home_feature2_title">Remote friendly</string>
+    <string name="home_feature2_desc">Numbers, letters and symbols laid out for D-pad input</string>
+    <string name="home_feature3_title">Local first</string>
+    <string name="home_feature3_desc">LAN direct, no account, no cloud and no input history</string>
+    <string name="home_try_section">TRY IT</string>
+    <string name="home_try_title">Type on the TV</string>
+    <string name="home_try_desc">Focus the field and press OK, or show the keyboard below</string>
+    <string name="home_try_button">Show keyboard</string>
+    <string name="home_test_hint">Type here to try the remote or QR input</string>
+    <string name="home_privacy_section">PRIVACY</string>
+    <string name="home_privacy_title">Your data stays local</string>
+    <string name="home_privacy_desc">No sign-in · No cloud · No input logging</string>
+    <string name="home_license">GPL-3.0 open source</string>
+    <string name="home_version">KeyboardTV v%1$s</string>
 </resources>
