@@ -32,38 +32,6 @@
             android:textSize="20sp" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:lineSpacingExtra="8dp"
-            android:text="@string/guide_steps"
-            android:textColor="@color/tv_text"
-            android:textSize="20sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="@string/guide_adb_title"
-            android:textColor="@color/tv_text"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_input"
-            android:fontFamily="monospace"
-            android:lineSpacingExtra="4dp"
-            android:padding="16dp"
-            android:text="@string/guide_adb"
-            android:textColor="@color/tv_text"
-            android:focusable="false"
-            android:focusableInTouchMode="false"
-            android:textSize="16sp" />
-
-        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
@@ -78,9 +46,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_input"
-            android:hint="@string/guide_test_hint"
             android:focusable="true"
             android:focusableInTouchMode="true"
+            android:hint="@string/guide_test_hint"
             android:imeOptions="actionDone"
             android:inputType="text"
             android:minHeight="56dp"
@@ -111,6 +79,38 @@
             android:paddingEnd="24dp"
             android:text="@string/guide_open_settings"
             android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:lineSpacingExtra="8dp"
+            android:text="@string/guide_steps"
+            android:textColor="@color/tv_text"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/guide_adb_title"
+            android:textColor="@color/tv_text"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:fontFamily="monospace"
+            android:lineSpacingExtra="4dp"
+            android:padding="16dp"
+            android:text="@string/guide_adb"
+            android:textColor="@color/tv_text"
+            android:textSize="16sp" />
 
         <TextView
             android:layout_width="match_parent"

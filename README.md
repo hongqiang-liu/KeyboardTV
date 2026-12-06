@@ -2,7 +2,17 @@
 
 面向 Android TV / AOSP 电视盒子的开源输入法。遥控器负责短输入，手机扫码负责长文本。
 
-> 当前状态：**M0（技术骨架）**。已完成 Gradle 工程、系统 IME 注册、遥控器 D-pad 键盘、字母/数字/符号输入与引导页。扫码输入在 M2，中文拼音在二期。
+> 当前状态：**M1（UI 对齐参考图）**。深色三栏键盘、D-pad 输入、引导页已完成并在 HT2 实测；扫码输入在 M2，中文拼音在二期。
+
+## M1 已具备
+
+- 按参考图重构输入视图：左侧二维码入口、3×4 数字九宫格、中间 7 列字母、右侧 2 列功能键、顶部提示条。
+- 深色圆角键面，焦点键蓝色填充；焦点默认落在 `k`，与参考图一致。
+- 遥控器 D-pad 可在二维码面板、数字区、字母区、功能列之间移动。
+- 字母/数字/符号输入、Shift 大写、退格、空格、左右光标、`123.!` 符号模式、`中/英` 提示、`开始` 动作、收起键盘。
+- 二维码入口目前是 M2 占位，选中后顶部提示“扫码输入将在 M2 接入”。
+
+![M1 on HT2](docs/images/m1-tv-ht2.png)
 
 ## M0 已具备
 
@@ -86,12 +96,13 @@ adb shell ime set com.keyboardtv.ime/.service.TvImeService
 ```
 app/src/main/
 ├─ java/com/keyboardtv/ime/        # LeanbackIME 派生代码 + KeyboardTV 改动
-│  ├─ service/TvImeService.java    # IME 服务
-│  ├─ KeyboardController.java      # 按键、焦点、模式
-│  ├─ KeyboardContainer.java       # 视图、候选栏、动作键
-│  ├─ TvKeyboardView.java          # Canvas 键盘与焦点绘制
-│  ├─ voice/                       # 派生语音代码，M0 已禁用
-│  └─ ui/GuideActivity.kt          # 引导页
+│  ├─ service/TvImeService.kt      # IME 服务 + 顶部提示条
+│  ├─ keyboard/KeyboardSurface.kt  # 自研深色键盘：布局/焦点/绘制
+│  ├─ keyboard/TvKeyboardLayout.kt # 三栏键位定义
+│  ├─ keyboard/TvInputController.kt# 输入连接、模式、Shift、动作
+│  ├─ KeyboardController.java      # 旧 LeanbackIME 控制器（未使用，待清理）
+│  ├─ KeyboardContainer.java       # 旧视图容器（未使用，待清理）
+│  └─ ui/GuideActivity.kt          # 引导页 + 测试输入框
 ├─ res/                            # 派生资源 + KeyboardTV 引导页资源
 └─ AndroidManifest.xml
 docs/
@@ -99,16 +110,16 @@ docs/
 └─ 1-1726107667.png                # UI 参考
 ```
 
-## M0 的取舍
+## M0/M1 的取舍
 
-- 语音、联想、自动空格在 `KeyboardContainer.setImeOptions()` 末尾被强制关闭，避免 M0 触碰输入框内容；相关 AOSP 代码暂时保留，后续里程碑清理。
+- M1 的输入视图已换成自研 `KeyboardSurface` + `TvInputController`；AOSP LeanbackIME 的视图/语音代码暂时保留但不再使用，M2 前清理。
 - 包名/类名已从 LeanbackIME 重命名，便于独立发布；Apache-2.0 版权头保留，见 `NOTICE`。
-- 数字输入类型目前仍使用字母键盘（AOSP 原代码的 TODO），数字键盘在 M1 接入。
+- 数字类输入框会把初始焦点放到数字区 `5`；更细的 URL/数字专用模式在后续迭代。
 - 扫码入口、二维码面板和服务端在 M2 加入。
 
 ## 下一步
 
-- **M1**：数字/符号/URL 布局、深色主题、按键重复与动作键完善、清理语音/联想代码。
+- **M1**：✅ 深色三栏布局、焦点、Shift/符号/动作键已完成。
 - **M2**：NanoHTTPD + WebSocket、二维码面板、手机网页、token 鉴权。
 - **二期**：rime-ice 裁剪词库 + 本地拼音引擎。
 

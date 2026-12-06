@@ -15,7 +15,7 @@ import com.keyboardtv.ime.R
  * Small D-pad friendly page that explains how to enable the IME.
  *
  * It also contains a test EditText so the keyboard can be exercised without
- * leaving the app. This is intentionally framework-only (no AndroidX) for M0.
+ * leaving the app.
  */
 class GuideActivity : Activity() {
 
@@ -36,23 +36,32 @@ class GuideActivity : Activity() {
         }
 
         val testInput = findViewById<EditText>(R.id.test_input)
+        val imm = getSystemService(InputMethodManager::class.java)
 
-        // Explicitly request the IME: useful on TV launchers that do not
-        // automatically show the keyboard when an EditText gains focus.
+        // The button click keeps focus on the button for a moment; return
+        // focus to the field before asking for the keyboard.
         findViewById<Button>(R.id.show_keyboard).setOnClickListener {
-            testInput.requestFocus()
-            val imm = getSystemService(InputMethodManager::class.java)
-            val shown = imm.showSoftInput(testInput, InputMethodManager.SHOW_IMPLICIT)
-            if (!shown) {
-                // Some TV builds suppress implicit requests when a hardware
-                // keyboard is present; force it for the in-app test field.
-                @Suppress("DEPRECATION")
-                imm.showSoftInput(testInput, InputMethodManager.SHOW_FORCED)
-            }
+            testInput.postDelayed({
+                testInput.requestFocus()
+                testInput.postDelayed({ showIme(testInput, imm) }, 120)
+            }, 80)
         }
 
         // Give the remote something useful to land on. Post it so the
         // window has focus before we steal it from the scroll content.
-        testInput.post { testInput.requestFocus() }
+        testInput.post {
+            testInput.requestFocus()
+            testInput.postDelayed({ showIme(testInput, imm) }, 350)
+        }
+    }
+
+    private fun showIme(view: EditText, imm: InputMethodManager) {
+        val shown = imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
+        if (!shown) {
+            // Some TV builds suppress implicit requests when a hardware
+            // keyboard is present; force it for the in-app test field.
+            @Suppress("DEPRECATION")
+            imm.showSoftInput(view, InputMethodManager.SHOW_FORCED)
+        }
     }
 }

@@ -3,3 +3,6 @@
 -keep class com.keyboardtv.ime.service.TvImeService { *; }
 -keep class com.keyboardtv.ime.TvKeyboardView { *; }
 -keep class com.keyboardtv.ime.voice.** { *; }
+
+# M1 custom keyboard
+-keep class com.keyboardtv.ime.keyboard.** { *; }

@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | v0.1（草案） |
+| 文档版本 | v0.2（M1 已实现） |
 | 日期 | 2026-12-06 |
 | 目标平台 | Android TV / AOSP 电视盒子，Android 6.0+（minSdk 23） |
 | 一期目标 | 遥控器输入数字/英文/符号 + 局域网扫码输入 |
@@ -73,8 +73,10 @@
 
 - 将包名与应用 ID 从 `com.android.inputmethod.leanback` 改为本项目包名（占位：`com.keyboardtv.ime`）；
 - M0 先禁用语音/联想/自动空格（不申请 `RECORD_AUDIO`），M1 再清理语音相关代码；
-- 将语音入口替换为扫码键；
+- 输入视图左侧增加二维码入口（M2 前为占位）；
 - 保留 Apache-2.0 文件头，在 `NOTICE` 中注明来源。
+
+> **M1 实现变更（2026-12-06）**：输入视图已替换为自研 `KeyboardSurface` + `TvInputController`，实现参考图的三栏布局与深色主题；LeanbackIME 的视图/语音代码暂时保留但不再使用，计划 M2 前清理。服务仍为 `InputMethodService`，D-pad 方案不变。
 
 ### 2.3 与 trime / rime-ice 的关系
 
@@ -131,7 +133,7 @@
 | 模块 | 职责 | 关键类（建议） |
 |---|---|---|
 | IME 服务 | 生命周期、`EditorInfo` 解析、输入连接、模式策略、服务启停 | `TvImeService` |
-| 键盘控制器 | D-pad 焦点、按键分发、模式切换、候选栏、长按重复 | `KeyboardController`、`KeyboardView` |
+| 键盘控制器 | D-pad 焦点、按键分发、模式切换、提示与动作 | `KeyboardSurface`、`TvInputController` |
 | 二维码面板 | 生成/刷新二维码、地址与连接状态展示、返回键盘 | `QrPanelView` |
 | 局域网桥接 | HTTP/WS 服务、token 校验、会话与客户端管理、消息解析 | `LanBridge`、`HttpServer`、`WsSession` |
 | 网络地址 | 枚举可用 IPv4、选择二维码主地址、生成 URL | `NetworkAddress` |
@@ -148,28 +150,28 @@ KeyboardTV/
 │  └─ src/main/
 │     ├─ AndroidManifest.xml
 │     ├─ java/com/keyboardtv/ime/
-│     │  ├─ service/TvImeService.java         # 派生自 LeanbackImeService
-│     │  ├─ KeyboardController.java           # 派生自 LeanbackKeyboardController
-│     │  ├─ TvKeyboardView.java               # 派生自 LeanbackKeyboardView
-│     │  ├─ KeyboardContainer.java            # 派生自 LeanbackKeyboardContainer
-│     │  ├─ qr/QrPanelView.kt
-│     │  ├─ lan/LanBridge.kt
-│     │  ├─ lan/HttpServer.kt
-│     │  ├─ lan/WsSession.kt
-│     │  ├─ lan/InputDispatcher.kt
-│     │  ├─ lan/SessionToken.kt
-│     │  ├─ lan/NetworkAddress.kt
-│     │  ├─ proto/Protocol.kt
+│     │  ├─ service/TvImeService.kt            # IME 服务 + 顶部提示条
+│     │  ├─ keyboard/KeyboardSurface.kt        # 三栏深色键盘、焦点、绘制
+│     │  ├─ keyboard/TvKeyboardLayout.kt       # 键位定义（字母/符号/数字/功能）
+│     │  ├─ keyboard/TvInputController.kt      # InputConnection、模式、Shift、动作
+│     │  ├─ keyboard/TvKey.kt                  # 键模型
+│     │  ├─ KeyboardController.java            # 旧 LeanbackIME 控制器（未使用，待清理）
+│     │  ├─ KeyboardContainer.java             # 旧视图容器（未使用，待清理）
+│     │  ├─ qr/QrPanelView.kt                  # M2
+│     │  ├─ lan/LanBridge.kt                   # M2
+│     │  ├─ lan/HttpServer.kt                  # M2
+│     │  ├─ lan/WsSession.kt                   # M2
+│     │  ├─ lan/InputDispatcher.kt             # M2
+│     │  ├─ lan/SessionToken.kt                # M2
+│     │  ├─ lan/NetworkAddress.kt              # M2
+│     │  ├─ proto/Protocol.kt                  # M2
 │     │  ├─ ui/GuideActivity.kt
 │     │  └─ settings/AppPrefs.kt
-│     ├─ assets/web/index.html
-│     ├─ assets/web/style.css
-│     ├─ assets/web/app.js
-│     ├─ res/layout/…
-│     ├─ res/xml/method.xml
-│     ├─ res/xml/qwerty_tv.xml
-│     ├─ res/xml/numbers.xml
-│     └─ res/xml/symbols.xml
+│     ├─ assets/web/index.html                 # M2
+│     ├─ assets/web/style.css                  # M2
+│     ├─ assets/web/app.js                     # M2
+│     ├─ res/layout/activity_guide.xml
+│     └─ res/xml/method.xml
 ├─ docs/technical-design.md
 ├─ tools/                         # 二期词库转换脚本
 └─ README.md
@@ -181,16 +183,16 @@ KeyboardTV/
 
 ### 4.1 服务生命周期
 
-| 回调 | 动作 |
+| 回调 | M1 动作 |
 |---|---|
-| `onCreate` | 生成会话 token；初始化网络监听；创建控制器 |
-| `onInitializeInterface` | 加载键盘布局资源、候选栏 |
-| `onCreateInputView` | 创建根视图并 `requestFocus`；初始化二维码面板 |
-| `onStartInput` | 保存 `EditorInfo`；重置编辑状态；决定是否允许扫码 |
-| `onStartInputView` | 应用 `inputType` 对应布局；启动 `LanBridge`（若允许）；刷新二维码 |
-| `onUpdateSelection` | 记录光标状态，用于清空/方向键兜底；不要在此发起网络请求 |
-| `onFinishInputView` | 延迟 3 秒停止 `LanBridge`（给页面重连/收尾时间）；关闭客户端 |
-| `onDestroy` | 立即停止服务，关闭所有 WebSocket |
+| `onCreateInputView` | 创建顶部提示条 + `KeyboardSurface` + `TvInputController`；`requestFocus` |
+| `onStartInput` | 保存 `EditorInfo`；重置模式/Shift；更新动作键文案与提示 |
+| `onStartInputView` | 初始焦点（字母 `k` / 数字 `5`）；刷新提示 |
+| `onKeyDown/onKeyUp` | 方向键移动焦点；OK 在 up 时提交；退格/Back 特殊处理 |
+| `onFinishInputView` | 清理临时提示回调 |
+| `onDestroy` | 停止回调与控制器引用 |
+
+M2 会在此表中加入 `LanBridge` 启停与二维码会话刷新。
 
 其它约定：
 
@@ -201,42 +203,39 @@ KeyboardTV/
 
 ### 4.2 键盘布局与模式
 
-一期布局以 LeanbackIME 的 11 列 × 5 行网格为基础，视觉按参考图重做：
+M1 按参考图实现为**三栏 + 顶部提示条**：
 
-- 第 1 行：数字 1–0（长按弹符号）；
-- 第 2–4 行：QWERTY；
-- 第 5 行：Shift、符号切换、空格、退格、扫码、动作键；
-- 顶部：候选/补全栏（无内容时隐藏，高度 0）；
-- 扫码键替代原语音键，固定在左下角或最左侧功能位，视觉上使用二维码图标 + “扫码”文字。
+- 左：二维码入口（M2 前为占位）、3×4 数字区（`1–9`、`.com`、`0`、`@`）；
+- 中：7×4 字母区（`abcdefg` / `hijklmn` / `opqrstu` / `vwxyz` + `←` `→`）；
+- 右：2×4 功能列（Shift / 收起键盘；`中/英` / 退格；`123.!` / `开始`（跨两行）；`空格`）；
+- 顶：蓝色提示条（默认“遥控器输入 · 扫码输入将在 M2 接入”，中英/密码/扫码时切换提示）。
 
 模式：
 
 | 模式 | 内容 | 进入方式 |
 |---|---|---|
-| `ABC` | 小写字母 | 默认 |
-| `ABC_SHIFT` | 大写/首字母大写 | Shift |
-| `NUMBERS` | 1–9、0、`.`、`@`、``、`/`、`:`、退格 | `123` 键或数字类输入框 |
-| `SYMBOLS` | 常用标点与 URL 符号 | 符号键 |
-| `URL` | QWERTY + `.com`、`/`、`:`、`@` 快捷区 | URL/邮箱类输入框 |
+| `LETTERS` | 7 列字母 + 数字区常驻 | 默认 |
+| `SYMBOLS` | 7 列符号 + 数字区常驻 | `123.!` / `ABC` 切换 |
 
 说明：
 
-- 参考图的“常驻左侧九宫格”暂不采用。三块区域的 D-pad 焦点跳转复杂，一期先用规则网格 + 数字模式，保证遥控器可达性；若后续确实需要常驻九宫格，再单独设计焦点图（预计增加 3–5 人日）。
-- 所有键位必须有 `contentDescription`，焦点框不小于 4dp，键高 56–72dp（按 1080p/4K 自适应）。
-- 焦点移动采用几何最近键算法（沿用 LeanbackIME），但在自定义布局变更后需要回归测试每个方向。
+- 键盘为自绘 `KeyboardSurface`，焦点按几何最近键计算；二维码面板、数字区、字母区、功能列全部可达。
+- 初始焦点默认落在字母 `k`（与参考图一致）；数字类输入框初始焦点落在数字 `5`。
+- 按键字号随键宽缩放；键高约 48–64dp（按屏幕宽度计算，限制在 36–80dp）。
+- `中/英` 在 M1 只显示“二期支持”提示，拼音输入在二期接入。
+- 旧 LeanbackIME 的 11×5 视图代码保留但未使用，M2 前清理。
 
 ### 4.3 D-pad 交互
 
-| 输入 | 行为 |
+| 输入 | M1 行为 |
 |---|---|
-| `DPAD_UP/DOWN/LEFT/RIGHT` | 在键盘/候选栏/动作键之间移动焦点 |
-| `DPAD_CENTER` / `ENTER` | 触发当前键；键盘按住超过 500ms 进入长按 |
-| `BACK` | 二维码面板打开时先返回键盘；键盘态下隐藏输入法 |
-| 长按退格 | 每 60ms 删除一个字符，最多连续 30 次 |
-| 长按左右 | 每 60ms 移动一次光标 |
-| 连续方向键 | 焦点动画不阻塞按键；焦点移动不做平滑滚动以外的耗时操作 |
+| `DPAD_UP/DOWN/LEFT/RIGHT` | 在二维码面板、数字区、字母区、功能列之间移动焦点 |
+| `DPAD_CENTER` / `ENTER` | 在 key up 时触发当前键（避免长按重复提交） |
+| `BACK` | 符号模式先回到字母；字母模式交给系统收起输入法 |
+| 按住退格/方向键 | 沿用系统重复事件逐次删除/移动；M1 不实现自定义计时 |
+| 焦点移动 | 几何最近键 + 重叠加权；无动画阻塞 |
 
-按键重复由控制器统一处理，不依赖系统 `KeyEvent` 的重复计数（不同 ROM 行为不一致）。
+M1 的按键重复依赖 `KeyEvent.repeatCount`，未实现自定义长按计时。
 
 ### 4.4 按键到输入操作
 
@@ -253,6 +252,8 @@ KeyboardTV/
 所有 `InputConnection` 操作在主线程执行；每次消息处理前重新获取 `getCurrentInputConnection()`，为空时返回错误，不缓存连接。
 
 ### 4.5 `inputType` 策略
+
+> M1 已实现：数字类输入初始焦点落在 `5`；密码类显示“密码请用遥控器输入”；动作键按 `imeOptions` 显示文案。下表其余策略在 M2/后续完善。
 
 | `EditorInfo.inputType` | 初始布局 | 扫码 | 回车行为 |
 |---|---|---|---|
@@ -272,20 +273,22 @@ KeyboardTV/
 
 | 元素 | 规格 |
 |---|---|
-| 背景 | `#101114`（不透明，避免透出底层内容干扰阅读） |
-| 普通键 | `#24262B`，圆角 8dp |
-| 焦点键 | `#3B82F6` 描边 2dp + 轻微放大 1.06 |
-| 主文字 | `#F5F7FA`，18–22sp |
-| 次要文字 | `#9CA3AF`，12–14sp |
-| 键盘高度 | ≤ 屏幕高度 45% |
-| 边距 | 左右 24dp，底部 16dp |
-| 候选栏 | 高 44dp，横向滚动，焦点项高亮 |
+| 背景 | `#0E0E10` |
+| 普通键 | `#1F1F22`，圆角约 7dp |
+| 焦点键 | `#3B82F6` 填充，文字白色 |
+| 主文字 | `#EDEDF0`，随键宽缩放（单字约 18–22sp） |
+| 次要文字 | `#B8BDC5`，二维码说明/提示文字 |
+| 键盘高度 | 约屏幕高度 45%，四行键 + 顶部提示条 |
+| 边距 | 内容水平居中，两侧留白随屏幕宽度自适应 |
+| 提示条 | 高 40dp，蓝色 `#4A9EFF`，左侧扫码图标 + 居中文本 |
 
-- 顶部提示条显示：`按扫码键，用手机输入` / `手机已连接 · 1 台` / `连接超时，请检查网络`。
+- 顶部提示条显示：`遥控器输入 · 扫码输入将在 M2 接入` / `中文输入将在二期支持` / `密码请用遥控器输入` / `扫码输入将在 M2 接入`。
 - 不复制截图的语音提示；语音能力一期移除。
 - 使用矢量图标（二维码、退格、回车、Shift、符号），避免多套密度位图。
 
 ### 4.7 二维码面板
+
+**M1 状态**：左侧二维码入口已按参考图绘制，可聚焦；按下后顶部提示“扫码输入将在 M2 接入”。完整面板与 LAN 服务在 M2 实现。
 
 - 触发：扫码键；或 URL/邮箱输入框获得焦点且输入框为空时，默认选中扫码键（不自动全屏弹出）。
 - 布局：二维码居中（约 320dp），下方显示 `http://<ip>:<port>/?t=<token>`、连接状态、已连接台数、最近一次上屏文本（截断 40 字）。
@@ -781,7 +784,7 @@ interface PinyinEngine {
 | 阶段 | 交付 | 人日 | 验收 |
 |---|---|---|---|
 | M0 技术验证 | Gradle 工程、IME 服务、LeanbackIME 键盘、D-pad 焦点、上屏 | 3–4 | ✅ 已完成：构建/lint 通过；HT2（RK3528/Android 13）实测 D-pad 焦点、字母/退格/Shift/符号上屏、完成键与 Back 收起 |
-| M1 键盘完善 | 数字/符号/URL 模式、编辑键、动作键、深色主题 | 4–6 | 仅遥控器完成全部短输入 |
+| M1 键盘完善 | ✅ 已完成：深色三栏布局、焦点、Shift/符号/动作键、顶部提示 | 4–6 | HT2 实测通过 |
 | M2 扫码闭环 | HTTP/WS、token、手机页、二维码面板、上屏与编辑动作 | 5–7 | 手机扫码后完整操作 TV 输入框 |
 | M3 健壮性 | 网络异常、密码策略、生命周期、引导页、国际化 | 4–6 | 异常矩阵通过，提示清晰 |
 | M4 测试发布 | 多设备测试、CI、文档、首个 release | 3–5 | 验收清单全部通过 |
@@ -811,7 +814,7 @@ interface PinyinEngine {
 ## 12. 待定事项
 
 1. **应用名与包名**：文档使用占位 `KeyboardTV` / `com.keyboardtv.ime`，开发前确认，避免与现有开源项目重名。
-2. **是否在 M1 加入常驻数字九宫格**：当前按规则网格 + 数字模式；若坚持截图布局，需增加自定义焦点图。
+2. **常驻数字九宫格**：M1 已按参考图采用；旧规则网格方案保留在历史提交中。
 3. **release 签名与发布渠道**：GitHub Releases / F-Droid / 仅源码，需确认。
 4. **二期引擎选择**：先做方案 A，按实测质量决定是否切换 librime。
 5. **二维码默认行为**：URL 输入框是否自动切换到扫码面板（建议首次提示，后续记忆用户选择）。
