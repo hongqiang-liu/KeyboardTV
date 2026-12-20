@@ -96,7 +96,27 @@ keyPassword=******
 
 没有 `keystore.properties` 时 release 产物不签名，不能直接安装。debug 与 release 签名不同，切换安装前需先卸载旧包。
 
+CI 中也可以不写 `keystore.properties`，改用环境变量提供签名信息（优先读取 `keystore.properties`）：
+`KEYSTORE_FILE`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`。
+
 > 注意：AGP 8.11 不支持 JDK 25；请把 Gradle JDK 指向 17 或 21。
+
+### GitHub Actions
+
+工作流位于 `.github/workflows/android.yml`：push / PR 到 `main` 以及手动触发时，使用 JDK 17 运行 `lintDebug`、`assembleDebug`、`assembleRelease`，并上传 `keyboardtv-debug`、`keyboardtv-release` 两个 APK 产物；推送 `v*` 标签（如 `v0.2.0`）时会额外创建 GitHub Release 并附上 release APK。
+
+要在 CI 中产出已签名的 release APK，请在仓库 **Settings → Secrets and variables → Actions** 添加：
+
+| Secret | 内容 |
+| --- | --- |
+| `KEYSTORE_BASE64` | release keystore 文件的 Base64 编码，例如 `base64 -w0 keyboardtv-release.jks` |
+| `KEYSTORE_PASSWORD` | `keystore.properties` 中的 `storePassword` |
+| `KEY_ALIAS` | `keystore.properties` 中的 `keyAlias` |
+| `KEY_PASSWORD` | `keystore.properties` 中的 `keyPassword` |
+
+未配置这些 Secret 时（例如 fork 提交的 PR），release APK 会以未签名形式产出。
+
+主页的“检查更新”按钮只在用户手动点击时请求 GitHub `releases/latest`：若 tag 版本高于当前 `versionName`，下载 Release 中非 `unsigned` 的 APK 并交给系统安装器确认安装。发布新版本时请同时递增 `versionCode` 与 `versionName`，并推送 `v*` 标签；workflow 会把已签名 APK 以 `KeyboardTV-<version>.apk` 附到 Release。
 
 ## M0 实机验证（2026-12-06）
 
